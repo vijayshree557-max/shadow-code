@@ -342,10 +342,10 @@
           ctx.stroke();
         } else if (tile === "A") {
           const solid = state.phase === 0;
-          ctx.fillStyle = solid ? "rgba(124, 92, 255, 0.85)" : "rgba(124, 92, 255, 0.18)";
+          ctx.fillStyle = solid ? `rgba(124, 92, 255, ${0.75 + 0.2 * pulse})` : "rgba(124, 92, 255, 0.18)";
           const cx = px + size / 2;
           const cy = py + size / 2;
-          const r = size * 0.36;
+          const r = size * (solid ? 0.34 + 0.03 * pulse : 0.32);
           ctx.beginPath();
           ctx.moveTo(cx, cy - r);
           ctx.lineTo(cx + r, cy);
@@ -355,10 +355,10 @@
           ctx.fill();
         } else if (tile === "B") {
           const solid = state.phase === 1;
-          ctx.fillStyle = solid ? "rgba(34, 211, 238, 0.8)" : "rgba(34, 211, 238, 0.18)";
+          ctx.fillStyle = solid ? `rgba(34, 211, 238, ${0.7 + 0.2 * pulse})` : "rgba(34, 211, 238, 0.18)";
           const cx = px + size / 2;
           const cy = py + size / 2;
-          const r = size * 0.34;
+          const r = size * (solid ? 0.32 + 0.03 * pulse : 0.3);
           ctx.beginPath();
           ctx.moveTo(cx, cy - r);
           ctx.lineTo(cx + r, cy + r * 0.85);
