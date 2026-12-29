@@ -334,6 +334,18 @@
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Highlight selected shadow object
+    if (state.selectedTile) {
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(
+        state.selectedTile.x * size + 2,
+        state.selectedTile.y * size + 2,
+        size - 4,
+        size - 4
+      );
+    }
   }
 
   // Keyboard Controls
@@ -398,6 +410,69 @@
       if (dir === "left") movePlayer(-1, 0);
       if (dir === "right") movePlayer(1, 0);
     });
+  });
+
+  // Mouse & Touch Canvas Controls (tap adjacent to move, tap object to inspect, or swipe)
+  let pointerStart = null;
+
+  function getGridCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.floor(((clientX - rect.left) / rect.width) * state.cols);
+    const y = Math.floor(((clientY - rect.top) / rect.height) * state.rows);
+    return { x, y };
+  }
+
+  function inspectTile(x, y) {
+    if (y < 0 || y >= state.rows || x < 0 || x >= state.cols) return;
+    state.selectedTile = { x, y };
+    const tile = state.grid[y][x];
+    const labels = {
+      P: "Pressure Plate: Hold both plates to unlock the Exit.",
+      C: "Shadow Cloak: Hides you from pulsing lasers.",
+      H: "Laser Emitter: Fires horizontally every 2nd move.",
+      V: "Laser Emitter: Fires vertically every 2nd move.",
+      T: "Phase Switch: Toggles Violet (A) and Cyan (B) walls.",
+      A: "Phase Wall A: Passable when switched.",
+      B: "Phase Wall B: Passable when switched.",
+      E: "Exit Core: Reach this tile to clear the level."
+    };
+    if (state.shadow && state.shadow.x === x && state.shadow.y === y) {
+      levelDesc.textContent = "Shadow Echo: Follows your path 2 moves behind.";
+    } else if (labels[tile]) {
+      levelDesc.textContent = labels[tile];
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    pointerStart = { x: e.clientX, y: e.clientY };
+  });
+
+  canvas.addEventListener("pointerup", (e) => {
+    if (!pointerStart) return;
+    const dxPx = e.clientX - pointerStart.x;
+    const dyPx = e.clientY - pointerStart.y;
+    pointerStart = null;
+
+    // Swipe detection
+    if (Math.hypot(dxPx, dyPx) > 24) {
+      if (Math.abs(dxPx) > Math.abs(dyPx)) {
+        movePlayer(dxPx > 0 ? 1 : -1, 0);
+      } else {
+        movePlayer(0, dyPx > 0 ? 1 : -1);
+      }
+      return;
+    }
+
+    // Tap/click: move if adjacent, otherwise select/inspect shadow object
+    const { x, y } = getGridCoords(e.clientX, e.clientY);
+    const mdx = x - state.player.x;
+    const mdy = y - state.player.y;
+    if (Math.abs(mdx) + Math.abs(mdy) === 1) {
+      state.selectedTile = null;
+      movePlayer(mdx, mdy);
+    } else {
+      inspectTile(x, y);
+    }
   });
 
   // Smooth Engine Loop
