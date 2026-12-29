@@ -52,16 +52,16 @@ window.SHADOW_LEVELS = [
     id: 3,
     title: "Level 3: Phase Shift",
     description:
-      "Step on orange Phase Switches to toggle between Violet (A) and Cyan (B) barriers and reach the Exit Core.",
+      "Step on orange Phase Switches to swap Violet (A) and Cyan (B) barriers, match 'Phase' below, and reach the Exit Core!",
     mechanic: "phase",
     grid: [
       "########",
-      "#S.A.T.#",
-      "#.#A#B##",
-      "#..T.B.#",
-      "##B#A#.#",
-      "#.T.A..#",
-      "#..#B.E#",
+      "#S.B.T.#",
+      "#.#B#A##",
+      "#..T.A.#",
+      "##A#B#.#",
+      "#.T.B..#",
+      "#..#A.E#",
       "########"
     ]
   }

@@ -100,6 +100,7 @@
     levelDesc.textContent = level.description;
 
     document.body.classList.toggle("theme-level-2", index === 1);
+    document.body.classList.toggle("theme-level-3", index === 2);
     updateLevelButtons();
 
     matchButtons.forEach((btn) => {
@@ -244,6 +245,7 @@
         if (state.levelIndex + 1 > state.unlockedLevel && state.levelIndex + 1 < LEVELS.length) {
           state.unlockedLevel = state.levelIndex + 1;
           document.body.classList.toggle("theme-level-2", index === 1);
+    document.body.classList.toggle("theme-level-3", index === 2);
     updateLevelButtons();
         }
         setStatus("CLEARED", "status-clear");

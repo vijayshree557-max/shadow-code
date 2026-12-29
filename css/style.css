@@ -40,6 +40,13 @@ body.theme-level-2 {
     linear-gradient(160deg, #160c18 0%, #090b12 100%);
 }
 
+body.theme-level-3 {
+  background:
+    radial-gradient(circle at 22% 20%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 78% 80%, rgba(34, 211, 238, 0.2) 0%, transparent 45%),
+    linear-gradient(160deg, #091716 0%, #080b12 100%);
+}
+
 .app {
   width: 100%;
   max-width: 560px;
