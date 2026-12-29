@@ -139,6 +139,11 @@
     statusDisplay.className = `value ${className}`;
   }
 
+  function addScore(points) {
+    state.score += points;
+    scoreDisplay.textContent = String(state.score);
+  }
+
   function showOverlay(title, msg, btnText, onClick) {
     overlayTitle.textContent = title;
     overlayMsg.textContent = msg;
@@ -226,7 +231,8 @@
       const tile = state.grid[ny][nx];
       if (tile === "K" && !state.lasersDisabled) {
         state.lasersDisabled = true;
-        setStatus("LASERS OFF", "status-clear");
+        addScore(50);
+        setStatus("LASERS OFF (+50)", "status-clear");
       }
       const cloaked = tile === "C";
       const beams = getActiveLasers();
@@ -248,12 +254,14 @@
     // Mechanic 3: Phase Shift
     if (level.mechanic === "phase" && state.grid[ny][nx] === "T") {
       state.phase = state.phase === 0 ? 1 : 0;
+      addScore(25);
     }
 
     // Check Exit
     if (state.grid[ny][nx] === "E") {
       if (state.exitUnlocked) {
         state.won = true;
+        addScore(150);
         if (state.levelIndex + 1 > state.unlockedLevel && state.levelIndex + 1 < LEVELS.length) {
           state.unlockedLevel = state.levelIndex + 1;
           document.body.classList.toggle("theme-level-2", index === 1);
@@ -293,9 +301,10 @@
         (state.player.x === p.x && state.player.y === p.y) ||
         (state.shadow && state.shadow.x === p.x && state.shadow.y === p.y)
     );
-    if (allPressed) {
+    if (allPressed && !state.exitUnlocked) {
       state.exitUnlocked = true;
-      setStatus("UNLOCKED", "status-clear");
+      addScore(50);
+      setStatus("UNLOCKED (+50)", "status-clear");
     }
   }
 
@@ -500,8 +509,7 @@
         if (window.ShadowAudio) window.ShadowAudio.playMatch(true);
         if (!state.matchedThisLevel) {
           state.matchedThisLevel = true;
-          state.score += 100;
-          scoreDisplay.textContent = String(state.score);
+          addScore(100);
           matchFeedback.textContent = "Correct Match! +100 pts";
         } else {
           matchFeedback.textContent = "Correct Match! Shadow object aligned.";
