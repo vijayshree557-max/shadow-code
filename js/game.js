@@ -7,6 +7,8 @@
   const levelDisplay = document.getElementById("level-display");
   const movesDisplay = document.getElementById("moves-display");
   const scoreDisplay = document.getElementById("score-display");
+  const timerStat = document.getElementById("timer-stat");
+  const timerDisplay = document.getElementById("timer-display");
   const statusDisplay = document.getElementById("status-display");
   const levelTitle = document.getElementById("level-title");
   const levelDesc = document.getElementById("level-desc");
@@ -46,6 +48,7 @@
     visualShadow: null,
     moves: 0,
     score: 0,
+    timeLeft: null,
     matchedThisLevel: false,
     phase: 0, // Used in Level 3
     exitUnlocked: false,
@@ -67,6 +70,13 @@
     state.shadow = null;
     state.phase = 0;
     state.lasersDisabled = false;
+    state.timeLeft = index === 1 ? 60 : null;
+    if (state.timeLeft !== null) {
+      timerStat.classList.remove("hidden");
+      timerDisplay.textContent = `${state.timeLeft}s`;
+    } else {
+      timerStat.classList.add("hidden");
+    }
     state.gameOver = false;
     state.won = false;
     state.exitUnlocked = level.mechanic !== "echo";
@@ -550,6 +560,21 @@
       const speed = Math.min(1, dt * 16);
       state.visualPlayer.x = window.ShadowEngine.lerp(state.visualPlayer.x, state.player.x, speed);
       state.visualPlayer.y = window.ShadowEngine.lerp(state.visualPlayer.y, state.player.y, speed);
+
+      if (state.timeLeft !== null && !state.gameOver && !state.won && !gameView.classList.contains("hidden")) {
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+        timerDisplay.textContent = `${Math.ceil(state.timeLeft)}s`;
+        if (state.timeLeft <= 0) {
+          state.gameOver = true;
+          setStatus("TIME UP", "status-alert");
+          showOverlay(
+            "Time's Up!",
+            "Take your time and try Level 2 again.",
+            "Retry Level",
+            () => loadLevel(state.levelIndex)
+          );
+        }
+      }
 
       if (state.shadow) {
         if (!state.visualShadow) {
