@@ -1,0 +1,68 @@
+// Tile Legend:
+// '#' = Wall
+// '.' = Floor
+// 'S' = Start
+// 'E' = Exit Core
+// 'P' = Pressure Plate (Level 1: Echo)
+// 'C' = Shadow Cloak tile (Level 2: Lasers - hides you from laser sensors)
+// 'H' = Horizontal Laser Emitter (fires across row on even/odd turns)
+// 'V' = Vertical Laser Emitter (fires down column on even/odd turns)
+// 'T' = Phase Switch (Level 3: toggles Phase Walls A and B)
+// 'A' = Phase Wall A (solid when phase === 0)
+// 'B' = Phase Wall B (solid when phase === 1)
+
+window.SHADOW_LEVELS = [
+  {
+    id: 1,
+    title: "Level 1: The Echo Chamber",
+    description:
+      "Your Shadow Echo follows 2 moves behind. Keep both yellow plates pressed at the same time to unlock the green Exit.",
+    mechanic: "echo",
+    echoDelay: 2,
+    grid: [
+      "########",
+      "#S..#..#",
+      "#.#.#.##",
+      "#P..P..#",
+      "###.##.#",
+      "#...#..#",
+      "#.#...E#",
+      "########"
+    ]
+  },
+  {
+    id: 2,
+    title: "Level 2: Laser Grid",
+    description:
+      "Lasers pulse every 2nd move. Step on dark Shadow Cloak tiles to stay hidden when a beam sweeps your row or column.",
+    mechanic: "lasers",
+    laserPeriod: 2,
+    grid: [
+      "########",
+      "#S.C..V#",
+      "#.##.#.#",
+      "#H.C...#",
+      "#.##.#.#",
+      "#..C..H#",
+      "#..#..E#",
+      "########"
+    ]
+  },
+  {
+    id: 3,
+    title: "Level 3: Phase Shift",
+    description:
+      "Step on orange Phase Switches to toggle between Violet (A) and Cyan (B) barriers and reach the Exit Core.",
+    mechanic: "phase",
+    grid: [
+      "########",
+      "#S.A.T.#",
+      "#.#A#B##",
+      "#..T.B.#",
+      "##B#A#.#",
+      "#.T.A..#",
+      "#..#B.E#",
+      "########"
+    ]
+  }
+];

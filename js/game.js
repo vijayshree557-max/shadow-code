@@ -1,0 +1,366 @@
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const levelDisplay = document.getElementById("level-display");
+  const movesDisplay = document.getElementById("moves-display");
+  const statusDisplay = document.getElementById("status-display");
+  const levelTitle = document.getElementById("level-title");
+  const levelDesc = document.getElementById("level-desc");
+
+  const overlay = document.getElementById("overlay");
+  const overlayTitle = document.getElementById("overlay-title");
+  const overlayMsg = document.getElementById("overlay-msg");
+  const overlayBtn = document.getElementById("overlay-btn");
+  const restartBtn = document.getElementById("restart-btn");
+  const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
+  const dpadButtons = Array.from(document.querySelectorAll(".dpad-btn"));
+
+  const LEVELS = window.SHADOW_LEVELS || [];
+
+  const state = {
+    levelIndex: 0,
+    grid: [],
+    rows: 8,
+    cols: 8,
+    player: { x: 1, y: 1 },
+    history: [],
+    shadow: null,
+    moves: 0,
+    phase: 0, // Used in Level 3
+    exitUnlocked: false,
+    gameOver: false,
+    won: false
+  };
+
+  function loadLevel(index) {
+    const level = LEVELS[index];
+    if (!level) return;
+
+    state.levelIndex = index;
+    state.grid = level.grid.map((row) => row.split(""));
+    state.rows = state.grid.length;
+    state.cols = state.grid[0].length;
+    state.moves = 0;
+    state.history = [];
+    state.shadow = null;
+    state.phase = 0;
+    state.gameOver = false;
+    state.won = false;
+    state.exitUnlocked = level.mechanic !== "echo";
+
+    for (let y = 0; y < state.rows; y++) {
+      for (let x = 0; x < state.cols; x++) {
+        if (state.grid[y][x] === "S") {
+          state.player = { x, y };
+        }
+      }
+    }
+
+    state.history.push({ x: state.player.x, y: state.player.y });
+
+    levelDisplay.textContent = `${index + 1} / ${LEVELS.length}`;
+    movesDisplay.textContent = "0";
+    setStatus("ACTIVE", "status-active");
+    levelTitle.textContent = level.title;
+    levelDesc.textContent = level.description;
+
+    levelButtons.forEach((btn, i) => {
+      btn.classList.toggle("active", i === index);
+    });
+
+    hideOverlay();
+    render();
+  }
+
+  function setStatus(text, className) {
+    statusDisplay.textContent = text;
+    statusDisplay.className = `value ${className}`;
+  }
+
+  function showOverlay(title, msg, btnText, onClick) {
+    overlayTitle.textContent = title;
+    overlayMsg.textContent = msg;
+    overlayBtn.textContent = btnText;
+    overlayBtn.onclick = onClick;
+    overlay.classList.remove("hidden");
+  }
+
+  function hideOverlay() {
+    overlay.classList.add("hidden");
+  }
+
+  function isSolid(x, y) {
+    if (y < 0 || y >= state.rows || x < 0 || x >= state.cols) return true;
+    const tile = state.grid[y][x];
+    if (tile === "#" || tile === "H" || tile === "V") return true;
+    if (tile === "A" && state.phase === 0) return true;
+    if (tile === "B" && state.phase === 1) return true;
+    return false;
+  }
+
+  function getActiveLasers() {
+    const level = LEVELS[state.levelIndex];
+    if (level.mechanic !== "lasers") return [];
+    const isFiring = state.moves > 0 && state.moves % level.laserPeriod === 0;
+    if (!isFiring) return [];
+
+    const beams = [];
+    for (let y = 0; y < state.rows; y++) {
+      for (let x = 0; x < state.cols; x++) {
+        const tile = state.grid[y][x];
+        if (tile === "H") {
+          for (let lx = x + 1; lx < state.cols; lx++) {
+            if (state.grid[y][lx] === "#") break;
+            beams.push({ x: lx, y });
+          }
+          for (let lx = x - 1; lx >= 0; lx--) {
+            if (state.grid[y][lx] === "#") break;
+            beams.push({ x: lx, y });
+          }
+        } else if (tile === "V") {
+          for (let ly = y + 1; ly < state.rows; ly++) {
+            if (state.grid[ly][x] === "#") break;
+            beams.push({ x, y: ly });
+          }
+          for (let ly = y - 1; ly >= 0; ly--) {
+            if (state.grid[ly][x] === "#") break;
+            beams.push({ x, y: ly });
+          }
+        }
+      }
+    }
+    return beams;
+  }
+
+  function movePlayer(dx, dy) {
+    if (state.gameOver || state.won) return;
+
+    const nx = state.player.x + dx;
+    const ny = state.player.y + dy;
+    if (isSolid(nx, ny)) return;
+
+    state.player = { x: nx, y: ny };
+    state.moves += 1;
+    movesDisplay.textContent = String(state.moves);
+    state.history.push({ x: nx, y: ny });
+
+    const level = LEVELS[state.levelIndex];
+
+    // Mechanic 1: Echo Shadow
+    if (level.mechanic === "echo") {
+      const delay = level.echoDelay;
+      if (state.history.length > delay) {
+        state.shadow = state.history[state.history.length - 1 - delay];
+      }
+      updateEchoPlates();
+    }
+
+    // Mechanic 2: Lasers
+    if (level.mechanic === "lasers") {
+      const tile = state.grid[ny][nx];
+      const cloaked = tile === "C";
+      const beams = getActiveLasers();
+      const hit = !cloaked && beams.some((b) => b.x === nx && b.y === ny);
+      if (hit) {
+        state.gameOver = true;
+        setStatus("DETECTED", "status-alert");
+        render();
+        showOverlay(
+          "Detected!",
+          "A security laser caught you in the open.",
+          "Retry Level",
+          () => loadLevel(state.levelIndex)
+        );
+        return;
+      }
+    }
+
+    // Mechanic 3: Phase Shift
+    if (level.mechanic === "phase" && state.grid[ny][nx] === "T") {
+      state.phase = state.phase === 0 ? 1 : 0;
+    }
+
+    // Check Exit
+    if (state.grid[ny][nx] === "E") {
+      if (state.exitUnlocked) {
+        state.won = true;
+        setStatus("CLEARED", "status-clear");
+        render();
+        const isLast = state.levelIndex === LEVELS.length - 1;
+        showOverlay(
+          isLast ? "All Levels Cleared!" : "Level Complete!",
+          isLast
+            ? `You mastered Shadow Code in ${state.moves} moves on the final node.`
+            : `Node bypassed in ${state.moves} moves.`,
+          isLast ? "Play Again" : "Next Level",
+          () => loadLevel(isLast ? 0 : state.levelIndex + 1)
+        );
+        return;
+      } else {
+        setStatus("LOCKED", "status-alert");
+      }
+    }
+
+    render();
+  }
+
+  function updateEchoPlates() {
+    let plates = [];
+    for (let y = 0; y < state.rows; y++) {
+      for (let x = 0; x < state.cols; x++) {
+        if (state.grid[y][x] === "P") plates.push({ x, y });
+      }
+    }
+    const allPressed = plates.every(
+      (p) =>
+        (state.player.x === p.x && state.player.y === p.y) ||
+        (state.shadow && state.shadow.x === p.x && state.shadow.y === p.y)
+    );
+    if (allPressed) {
+      state.exitUnlocked = true;
+      setStatus("UNLOCKED", "status-clear");
+    }
+  }
+
+  function render() {
+    const size = canvas.width / state.cols;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const activeLasers = getActiveLasers();
+
+    for (let y = 0; y < state.rows; y++) {
+      for (let x = 0; x < state.cols; x++) {
+        const tile = state.grid[y][x];
+        const px = x * size;
+        const py = y * size;
+
+        // Base floor
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#0e121d" : "#111624";
+        ctx.fillRect(px, py, size, size);
+
+        if (tile === "#") {
+          ctx.fillStyle = "#1e263d";
+          ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
+        } else if (tile === "P") {
+          ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+          ctx.fillRect(px + 4, py + 4, size - 8, size - 8);
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(px + 6, py + 6, size - 12, size - 12);
+        } else if (tile === "C") {
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(px + 3, py + 3, size - 6, size - 6);
+        } else if (tile === "H" || tile === "V") {
+          ctx.fillStyle = "#4c1d2e";
+          ctx.fillRect(px + 4, py + 4, size - 8, size - 8);
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath();
+          ctx.arc(px + size / 2, py + size / 2, size * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (tile === "T") {
+          ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
+          ctx.beginPath();
+          ctx.arc(px + size / 2, py + size / 2, size * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#f59e0b";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (tile === "A") {
+          const solid = state.phase === 0;
+          ctx.fillStyle = solid ? "rgba(124, 92, 255, 0.85)" : "rgba(124, 92, 255, 0.15)";
+          ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+        } else if (tile === "B") {
+          const solid = state.phase === 1;
+          ctx.fillStyle = solid ? "rgba(34, 211, 238, 0.8)" : "rgba(34, 211, 238, 0.15)";
+          ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+        } else if (tile === "E") {
+          ctx.fillStyle = state.exitUnlocked
+            ? "rgba(16, 185, 129, 0.3)"
+            : "rgba(100, 116, 139, 0.25)";
+          ctx.fillRect(px + 4, py + 4, size - 8, size - 8);
+          ctx.strokeStyle = state.exitUnlocked ? "#10b981" : "#64748b";
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(px + 6, py + 6, size - 12, size - 12);
+        }
+      }
+    }
+
+    // Draw active laser beams
+    if (activeLasers.length > 0) {
+      ctx.fillStyle = "rgba(244, 63, 94, 0.45)";
+      activeLasers.forEach((b) => {
+        ctx.fillRect(b.x * size + 4, b.y * size + 4, size - 8, size - 8);
+      });
+    }
+
+    // Draw Shadow Echo
+    if (state.shadow) {
+      const sx = state.shadow.x * size + size / 2;
+      const sy = state.shadow.y * size + size / 2;
+      ctx.fillStyle = "rgba(124, 92, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(sx, sy, size * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw Player
+    const px = state.player.x * size + size / 2;
+    const py = state.player.y * size + size / 2;
+    ctx.fillStyle = "#22d3ee";
+    ctx.beginPath();
+    ctx.arc(px, py, size * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Keyboard Controls
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "arrowup" || key === "w") {
+      e.preventDefault();
+      movePlayer(0, -1);
+    } else if (key === "arrowdown" || key === "s") {
+      e.preventDefault();
+      movePlayer(0, 1);
+    } else if (key === "arrowleft" || key === "a") {
+      e.preventDefault();
+      movePlayer(-1, 0);
+    } else if (key === "arrowright" || key === "d") {
+      e.preventDefault();
+      movePlayer(1, 0);
+    } else if (key === "r") {
+      loadLevel(state.levelIndex);
+    }
+  });
+
+  // UI Controls
+  restartBtn.addEventListener("click", () => loadLevel(state.levelIndex));
+
+  levelButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.level);
+      loadLevel(idx);
+    });
+  });
+
+  dpadButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dir = btn.dataset.dir;
+      if (dir === "up") movePlayer(0, -1);
+      if (dir === "down") movePlayer(0, 1);
+      if (dir === "left") movePlayer(-1, 0);
+      if (dir === "right") movePlayer(1, 0);
+    });
+  });
+
+  // Start Game
+  loadLevel(0);
+})();

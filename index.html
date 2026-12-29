@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow Code</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <h1>SHADOW CODE</h1>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="label">LEVEL</span>
+          <span id="level-display" class="value">1 / 3</span>
+        </div>
+        <div class="stat">
+          <span class="label">MOVES</span>
+          <span id="moves-display" class="value">0</span>
+        </div>
+        <div class="stat">
+          <span class="label">STATUS</span>
+          <span id="status-display" class="value status-active">ACTIVE</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage-wrapper">
+      <div class="level-banner">
+        <h2 id="level-title">Level 1: The Echo Chamber</h2>
+        <p id="level-desc">Your shadow mimics your moves 2 steps behind. Hold both pressure plates to unlock the exit.</p>
+      </div>
+
+      <div class="canvas-container">
+        <canvas id="game-canvas" width="480" height="480"></canvas>
+        <div id="overlay" class="overlay hidden">
+          <div class="overlay-card">
+            <h3 id="overlay-title">Level Complete</h3>
+            <p id="overlay-msg">You bypassed the security node.</p>
+            <button id="overlay-btn" class="btn primary">Next Level</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="level-select">
+          <button class="btn level-btn active" data-level="0">L1: Echo</button>
+          <button class="btn level-btn" data-level="1">L2: Lasers</button>
+          <button class="btn level-btn" data-level="2">L3: Phase</button>
+        </div>
+        <button id="restart-btn" class="btn secondary">Restart (R)</button>
+      </div>
+
+      <div class="dpad" aria-label="Touch Controls">
+        <button class="dpad-btn" data-dir="up" aria-label="Move Up">▲</button>
+        <div class="dpad-row">
+          <button class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
+          <button class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
+          <button class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="legend">
+      <span><i class="swatch player"></i> Agent</span>
+      <span><i class="swatch shadow"></i> Shadow Echo</span>
+      <span><i class="swatch plate"></i> Plate / Switch</span>
+      <span><i class="swatch laser"></i> Laser</span>
+      <span><i class="swatch cloak"></i> Shadow Cloak</span>
+      <span><i class="swatch exit"></i> Exit Core</span>
+    </footer>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
