@@ -39,7 +39,7 @@
 
   const state = {
     levelIndex: 0,
-    unlockedLevel: 0,
+    unlockedLevel: LEVELS.length - 1,
     grid: [],
     rows: 8,
     cols: 8,
