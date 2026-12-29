@@ -30,6 +30,14 @@ body {
   justify-content: center;
   align-items: center;
   padding: 16px;
+  transition: background 0.35s ease;
+}
+
+body.theme-level-2 {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(124, 92, 255, 0.18) 0%, transparent 45%),
+    linear-gradient(160deg, #160c18 0%, #090b12 100%);
 }
 
 .app {

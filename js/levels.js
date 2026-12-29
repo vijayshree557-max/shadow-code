@@ -34,7 +34,7 @@ window.SHADOW_LEVELS = [
     id: 2,
     title: "Level 2: Laser Grid",
     description:
-      "Lasers pulse every 2nd move. Step on dark Shadow Cloak tiles to stay hidden when a beam sweeps your row or column.",
+      "Lasers pulse every 2nd move. Step onto dark Shadow Cloak tiles to stay hidden, then match 'Cloak' below and reach the Exit!",
     mechanic: "lasers",
     laserPeriod: 2,
     grid: [

@@ -88,6 +88,7 @@
     levelTitle.textContent = level.title;
     levelDesc.textContent = level.description;
 
+    document.body.classList.toggle("theme-level-2", index === 1);
     updateLevelButtons();
 
     matchButtons.forEach((btn) => {
@@ -227,7 +228,8 @@
         state.won = true;
         if (state.levelIndex + 1 > state.unlockedLevel && state.levelIndex + 1 < LEVELS.length) {
           state.unlockedLevel = state.levelIndex + 1;
-          updateLevelButtons();
+          document.body.classList.toggle("theme-level-2", index === 1);
+    updateLevelButtons();
         }
         setStatus("CLEARED", "status-clear");
         render();
