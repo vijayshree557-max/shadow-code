@@ -6,6 +6,7 @@
 
   const levelDisplay = document.getElementById("level-display");
   const movesDisplay = document.getElementById("moves-display");
+  const scoreDisplay = document.getElementById("score-display");
   const statusDisplay = document.getElementById("status-display");
   const levelTitle = document.getElementById("level-title");
   const levelDesc = document.getElementById("level-desc");
@@ -43,6 +44,8 @@
     shadow: null,
     visualShadow: null,
     moves: 0,
+    score: 0,
+    matchedThisLevel: false,
     phase: 0, // Used in Level 3
     exitUnlocked: false,
     gameOver: false,
@@ -58,6 +61,7 @@
     state.rows = state.grid.length;
     state.cols = state.grid[0].length;
     state.moves = 0;
+    state.matchedThisLevel = false;
     state.history = [];
     state.shadow = null;
     state.phase = 0;
@@ -415,7 +419,14 @@
 
       if (choice === expected) {
         btn.classList.add("correct");
-        matchFeedback.textContent = "Correct Match! Shadow object aligned.";
+        if (!state.matchedThisLevel) {
+          state.matchedThisLevel = true;
+          state.score += 100;
+          scoreDisplay.textContent = String(state.score);
+          matchFeedback.textContent = "Correct Match! +100 pts";
+        } else {
+          matchFeedback.textContent = "Correct Match! Shadow object aligned.";
+        }
         matchFeedback.className = "match-feedback correct";
       } else {
         btn.classList.add("incorrect");
