@@ -23,6 +23,7 @@
   const menuInstructionsBox = document.getElementById("menu-instructions-box");
   const menuLevelButtons = Array.from(document.querySelectorAll(".menu-level-btn"));
   const menuBtn = document.getElementById("menu-btn");
+  const muteBtn = document.getElementById("mute-btn");
 
   const overlayBtn = document.getElementById("overlay-btn");
   const restartBtn = document.getElementById("restart-btn");
@@ -103,7 +104,13 @@
     document.body.classList.toggle("theme-level-3", index === 2);
     updateLevelButtons();
 
-    matchButtons.forEach((btn) => {
+    muteBtn.addEventListener("click", () => {
+    if (!window.ShadowAudio) return;
+    const isMuted = window.ShadowAudio.toggleMute();
+    muteBtn.textContent = isMuted ? "Sound: Off" : "Sound: On";
+  });
+
+  matchButtons.forEach((btn) => {
       btn.classList.remove("correct", "incorrect");
     });
     matchFeedback.className = "match-feedback hidden";
@@ -249,6 +256,7 @@
     updateLevelButtons();
         }
         setStatus("CLEARED", "status-clear");
+        if (window.ShadowAudio) window.ShadowAudio.playWin();
         render();
         const isLast = state.levelIndex === LEVELS.length - 1;
         showOverlay(
@@ -452,7 +460,10 @@
   }
 
   // Main Menu Controls
-  menuPlayBtn.addEventListener("click", () => startGameAtLevel(0));
+  menuPlayBtn.addEventListener("click", () => {
+    if (window.ShadowAudio) window.ShadowAudio.startMusic();
+    startGameAtLevel(0);
+  });
   menuInstructionsBtn.addEventListener("click", () => {
     menuInstructionsBox.classList.toggle("hidden");
   });
@@ -467,6 +478,12 @@
     helpPanel.classList.toggle("hidden");
   });
 
+  muteBtn.addEventListener("click", () => {
+    if (!window.ShadowAudio) return;
+    const isMuted = window.ShadowAudio.toggleMute();
+    muteBtn.textContent = isMuted ? "Sound: Off" : "Sound: On";
+  });
+
   matchButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const choice = btn.dataset.match;
@@ -475,6 +492,7 @@
 
       if (choice === expected) {
         btn.classList.add("correct");
+        if (window.ShadowAudio) window.ShadowAudio.playMatch(true);
         if (!state.matchedThisLevel) {
           state.matchedThisLevel = true;
           state.score += 100;
@@ -486,6 +504,7 @@
         matchFeedback.className = "match-feedback correct";
       } else {
         btn.classList.add("incorrect");
+        if (window.ShadowAudio) window.ShadowAudio.playMatch(false);
         matchFeedback.textContent = "Incorrect Match — try another shadow object.";
         matchFeedback.className = "match-feedback incorrect";
       }
