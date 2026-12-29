@@ -8,6 +8,34 @@
 </head>
 <body>
   <div class="app">
+    <section id="main-menu" class="main-menu">
+      <div class="menu-header">
+        <span class="logo-dot large"></span>
+        <h1>SHADOW CODE</h1>
+        <p class="menu-subtitle">Outsmart the grid. Master the shadows.</p>
+      </div>
+
+      <div class="menu-actions">
+        <button id="menu-play-btn" class="btn primary large">Play</button>
+        <button id="menu-instructions-btn" class="btn secondary large">Instructions</button>
+      </div>
+
+      <div id="menu-instructions-box" class="help-panel hidden">
+        <p><strong>Controls:</strong> Move with <strong>Arrow Keys</strong>, <strong>WASD</strong>, or the on-screen <strong>D-Pad</strong>. Press <strong>R</strong> to restart.</p>
+        <p><strong>Objective:</strong> Reach the green <strong>Exit Core</strong> in each level using Echoes, Shadow Cloaks, and Phase Switches.</p>
+      </div>
+
+      <div class="menu-levels">
+        <h3>Select Level</h3>
+        <div class="menu-level-grid">
+          <button class="btn menu-level-btn" data-level="0">1. The Echo Chamber</button>
+          <button class="btn menu-level-btn" data-level="1">2. Laser Grid</button>
+          <button class="btn menu-level-btn" data-level="2">3. Phase Shift</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="game-view" class="hidden">
     <header class="hud">
       <div class="brand">
         <span class="logo-dot"></span>
@@ -53,6 +81,7 @@
           <button class="btn level-btn" data-level="2">L3: Phase</button>
         </div>
         <div class="action-buttons">
+          <button id="menu-btn" class="btn secondary">Menu</button>
           <button id="help-btn" class="btn secondary">How to Play</button>
           <button id="restart-btn" class="btn secondary">Restart (R)</button>
         </div>
@@ -81,6 +110,7 @@
       <span><i class="swatch cloak"></i> Shadow Cloak</span>
       <span><i class="swatch exit"></i> Exit Core</span>
     </footer>
+    </div>
   </div>
 
   <script src="js/levels.js"></script>

@@ -13,6 +13,14 @@
   const overlay = document.getElementById("overlay");
   const overlayTitle = document.getElementById("overlay-title");
   const overlayMsg = document.getElementById("overlay-msg");
+  const mainMenu = document.getElementById("main-menu");
+  const gameView = document.getElementById("game-view");
+  const menuPlayBtn = document.getElementById("menu-play-btn");
+  const menuInstructionsBtn = document.getElementById("menu-instructions-btn");
+  const menuInstructionsBox = document.getElementById("menu-instructions-box");
+  const menuLevelButtons = Array.from(document.querySelectorAll(".menu-level-btn"));
+  const menuBtn = document.getElementById("menu-btn");
+
   const overlayBtn = document.getElementById("overlay-btn");
   const restartBtn = document.getElementById("restart-btn");
   const helpBtn = document.getElementById("help-btn");
@@ -342,6 +350,27 @@
       loadLevel(state.levelIndex);
     }
   });
+
+  function startGameAtLevel(index) {
+    mainMenu.classList.add("hidden");
+    gameView.classList.remove("hidden");
+    loadLevel(index);
+  }
+
+  function showMainMenu() {
+    gameView.classList.add("hidden");
+    mainMenu.classList.remove("hidden");
+  }
+
+  // Main Menu Controls
+  menuPlayBtn.addEventListener("click", () => startGameAtLevel(0));
+  menuInstructionsBtn.addEventListener("click", () => {
+    menuInstructionsBox.classList.toggle("hidden");
+  });
+  menuLevelButtons.forEach((btn) => {
+    btn.addEventListener("click", () => startGameAtLevel(Number(btn.dataset.level)));
+  });
+  menuBtn.addEventListener("click", showMainMenu);
 
   // UI Controls
   restartBtn.addEventListener("click", () => loadLevel(state.levelIndex));
