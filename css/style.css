@@ -229,6 +229,12 @@ body.theme-level-3 {
   overflow: hidden;
   border: 1px solid var(--border);
   background: #080a10;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.canvas-container.transitioning {
+  opacity: 0.4;
+  transform: scale(0.985);
 }
 
 #game-canvas {
@@ -380,11 +386,18 @@ body.theme-level-3 {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
   background: #232b44;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn:active {

@@ -4,6 +4,7 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
 
+  const canvasContainer = canvas.parentElement;
   const levelDisplay = document.getElementById("level-display");
   const movesDisplay = document.getElementById("moves-display");
   const scoreDisplay = document.getElementById("score-display");
@@ -117,6 +118,10 @@
     matchFeedback.textContent = "";
 
     hideOverlay();
+    if (canvasContainer) {
+      canvasContainer.classList.add("transitioning");
+      setTimeout(() => canvasContainer.classList.remove("transitioning"), 180);
+    }
     render();
   }
 
