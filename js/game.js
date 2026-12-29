@@ -115,6 +115,7 @@
   }
 
   function isSolid(x, y) {
+    if (!Number.isInteger(x) || !Number.isInteger(y)) return true;
     if (y < 0 || y >= state.rows || x < 0 || x >= state.cols) return true;
     const tile = state.grid[y][x];
     if (tile === "#" || tile === "H" || tile === "V") return true;
@@ -175,7 +176,10 @@
     if (level.mechanic === "echo") {
       const delay = level.echoDelay;
       if (state.history.length > delay) {
-        state.shadow = state.history[state.history.length - 1 - delay];
+        const candidate = state.history[state.history.length - 1 - delay];
+        if (!isSolid(candidate.x, candidate.y)) {
+          state.shadow = candidate;
+        }
       }
       updateEchoPlates();
     }
