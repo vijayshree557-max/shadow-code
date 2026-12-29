@@ -35,6 +35,7 @@
 
   const state = {
     levelIndex: 0,
+    unlockedLevel: 0,
     grid: [],
     rows: 8,
     cols: 8,
@@ -87,9 +88,7 @@
     levelTitle.textContent = level.title;
     levelDesc.textContent = level.description;
 
-    levelButtons.forEach((btn, i) => {
-      btn.classList.toggle("active", i === index);
-    });
+    updateLevelButtons();
 
     matchButtons.forEach((btn) => {
       btn.classList.remove("correct", "incorrect");
@@ -101,6 +100,15 @@
     render();
   }
 
+  function updateLevelButtons() {
+    levelButtons.forEach((btn, i) => {
+      btn.classList.toggle("active", i === state.levelIndex);
+      btn.disabled = i > state.unlockedLevel;
+    });
+    menuLevelButtons.forEach((btn, i) => {
+      btn.disabled = i > state.unlockedLevel;
+    });
+  }
   function setStatus(text, className) {
     statusDisplay.textContent = text;
     statusDisplay.className = `value ${className}`;
@@ -217,14 +225,18 @@
     if (state.grid[ny][nx] === "E") {
       if (state.exitUnlocked) {
         state.won = true;
+        if (state.levelIndex + 1 > state.unlockedLevel && state.levelIndex + 1 < LEVELS.length) {
+          state.unlockedLevel = state.levelIndex + 1;
+          updateLevelButtons();
+        }
         setStatus("CLEARED", "status-clear");
         render();
         const isLast = state.levelIndex === LEVELS.length - 1;
         showOverlay(
-          isLast ? "All Levels Cleared!" : "Level Complete!",
+          isLast ? "All Levels Cleared!" : `Level ${state.levelIndex + 1} Complete!`,
           isLast
-            ? `You mastered Shadow Code in ${state.moves} moves on the final node.`
-            : `Node bypassed in ${state.moves} moves.`,
+            ? `You mastered Shadow Code! Final Score: ${state.score} (${state.moves} moves).`
+            : `Score: ${state.score} | Moves: ${state.moves}. Level ${state.levelIndex + 2} is now unlocked!`,
           isLast ? "Play Again" : "Next Level",
           () => loadLevel(isLast ? 0 : state.levelIndex + 1)
         );
