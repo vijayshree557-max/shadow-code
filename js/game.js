@@ -342,12 +342,29 @@
           ctx.stroke();
         } else if (tile === "A") {
           const solid = state.phase === 0;
-          ctx.fillStyle = solid ? "rgba(124, 92, 255, 0.85)" : "rgba(124, 92, 255, 0.15)";
-          ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+          ctx.fillStyle = solid ? "rgba(124, 92, 255, 0.85)" : "rgba(124, 92, 255, 0.18)";
+          const cx = px + size / 2;
+          const cy = py + size / 2;
+          const r = size * 0.36;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - r);
+          ctx.lineTo(cx + r, cy);
+          ctx.lineTo(cx, cy + r);
+          ctx.lineTo(cx - r, cy);
+          ctx.closePath();
+          ctx.fill();
         } else if (tile === "B") {
           const solid = state.phase === 1;
-          ctx.fillStyle = solid ? "rgba(34, 211, 238, 0.8)" : "rgba(34, 211, 238, 0.15)";
-          ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+          ctx.fillStyle = solid ? "rgba(34, 211, 238, 0.8)" : "rgba(34, 211, 238, 0.18)";
+          const cx = px + size / 2;
+          const cy = py + size / 2;
+          const r = size * 0.34;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - r);
+          ctx.lineTo(cx + r, cy + r * 0.85);
+          ctx.lineTo(cx - r, cy + r * 0.85);
+          ctx.closePath();
+          ctx.fill();
         } else if (tile === "E") {
           ctx.fillStyle = state.exitUnlocked
             ? "rgba(16, 185, 129, 0.3)"
