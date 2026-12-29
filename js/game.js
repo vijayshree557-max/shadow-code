@@ -66,6 +66,7 @@
     state.history = [];
     state.shadow = null;
     state.phase = 0;
+    state.lasersDisabled = false;
     state.gameOver = false;
     state.won = false;
     state.exitUnlocked = level.mechanic !== "echo";
@@ -139,7 +140,7 @@
 
   function getActiveLasers() {
     const level = LEVELS[state.levelIndex];
-    if (level.mechanic !== "lasers") return [];
+    if (level.mechanic !== "lasers" || state.lasersDisabled) return [];
     const isFiring = state.moves > 0 && state.moves % level.laserPeriod === 0;
     if (!isFiring) return [];
 
@@ -200,6 +201,10 @@
     // Mechanic 2: Lasers
     if (level.mechanic === "lasers") {
       const tile = state.grid[ny][nx];
+      if (tile === "K" && !state.lasersDisabled) {
+        state.lasersDisabled = true;
+        setStatus("LASERS OFF", "status-clear");
+      }
       const cloaked = tile === "C";
       const beams = getActiveLasers();
       const hit = !cloaked && beams.some((b) => b.x === nx && b.y === ny);
@@ -315,7 +320,7 @@
           ctx.beginPath();
           ctx.arc(px + size / 2, py + size / 2, size * 0.18, 0, Math.PI * 2);
           ctx.fill();
-        } else if (tile === "T") {
+        } else if (tile === "T" || tile === "K") {
           ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
           ctx.beginPath();
           ctx.arc(px + size / 2, py + size / 2, size * 0.28, 0, Math.PI * 2);
