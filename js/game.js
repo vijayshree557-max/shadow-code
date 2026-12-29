@@ -269,9 +269,10 @@
     }
   }
 
-  function render(logicalWidth = 480, logicalHeight = 480) {
+  function render(logicalWidth = 480, logicalHeight = 480, elapsed = 0) {
     const size = logicalWidth / state.cols;
     ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.2);
 
     const activeLasers = getActiveLasers();
 
@@ -297,9 +298,16 @@
         } else if (tile === "C") {
           ctx.fillStyle = "#1e293b";
           ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
-          ctx.strokeStyle = "#64748b";
+          ctx.strokeStyle = `rgba(148, 163, 184, ${0.4 + 0.4 * pulse})`;
           ctx.lineWidth = 1.5;
           ctx.strokeRect(px + 3, py + 3, size - 6, size - 6);
+          // Gentle moving shadow shimmer
+          const driftX = Math.sin(elapsed * 2 + x) * 3;
+          const driftY = Math.cos(elapsed * 2 + y) * 3;
+          ctx.fillStyle = "rgba(124, 92, 255, 0.25)";
+          ctx.beginPath();
+          ctx.arc(px + size / 2 + driftX, py + size / 2 + driftY, size * 0.16, 0, Math.PI * 2);
+          ctx.fill();
         } else if (tile === "H" || tile === "V") {
           ctx.fillStyle = "#4c1d2e";
           ctx.fillRect(px + 4, py + 4, size - 8, size - 8);
@@ -337,7 +345,7 @@
 
     // Draw active laser beams
     if (activeLasers.length > 0) {
-      ctx.fillStyle = "rgba(244, 63, 94, 0.45)";
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.35 + 0.25 * pulse})`;
       activeLasers.forEach((b) => {
         ctx.fillRect(b.x * size + 4, b.y * size + 4, size - 8, size - 8);
       });
@@ -547,8 +555,8 @@
         }
       }
     },
-    (_ctx, w, h) => {
-      render(w, h);
+    (_ctx, w, h, elapsed) => {
+      render(w, h, elapsed);
     }
   );
 
