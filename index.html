@@ -92,6 +92,19 @@
         <p><strong>Goal:</strong> Reach the glowing green <strong>Exit Core</strong> in each level using its unique shadow mechanic!</p>
       </div>
 
+      <div class="shadow-match-bar">
+        <div class="match-prompt">
+          <span class="label">SHADOW MATCH:</span>
+          <span id="match-target-label">Match the level's shadow object</span>
+        </div>
+        <div class="match-options">
+          <button class="btn match-btn" data-match="echo">Echo</button>
+          <button class="btn match-btn" data-match="lasers">Cloak</button>
+          <button class="btn match-btn" data-match="phase">Phase</button>
+        </div>
+        <div id="match-feedback" class="match-feedback hidden"></div>
+      </div>
+
       <div class="dpad" aria-label="Touch Controls">
         <button class="dpad-btn" data-dir="up" aria-label="Move Up">▲</button>
         <div class="dpad-row">

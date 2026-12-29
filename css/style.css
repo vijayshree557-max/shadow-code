@@ -284,6 +284,70 @@ body {
   display: none;
 }
 
+.shadow-match-bar {
+  width: 100%;
+  background: #101422;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.match-prompt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.match-prompt .label {
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.8px;
+}
+
+.match-options {
+  display: flex;
+  gap: 8px;
+}
+
+.match-btn {
+  flex: 1;
+}
+
+.match-btn.correct {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.match-btn.incorrect {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.match-feedback {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.match-feedback.correct {
+  color: var(--success);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.match-feedback.incorrect {
+  color: var(--danger);
+  background: rgba(244, 63, 94, 0.12);
+}
+
 .level-select {
   display: flex;
   gap: 6px;

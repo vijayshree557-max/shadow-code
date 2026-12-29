@@ -25,6 +25,8 @@
   const restartBtn = document.getElementById("restart-btn");
   const helpBtn = document.getElementById("help-btn");
   const helpPanel = document.getElementById("help-panel");
+  const matchButtons = Array.from(document.querySelectorAll(".match-btn"));
+  const matchFeedback = document.getElementById("match-feedback");
   const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
   const dpadButtons = Array.from(document.querySelectorAll(".dpad-btn"));
 
@@ -84,6 +86,12 @@
     levelButtons.forEach((btn, i) => {
       btn.classList.toggle("active", i === index);
     });
+
+    matchButtons.forEach((btn) => {
+      btn.classList.remove("correct", "incorrect");
+    });
+    matchFeedback.className = "match-feedback hidden";
+    matchFeedback.textContent = "";
 
     hideOverlay();
     render();
@@ -393,6 +401,24 @@
   restartBtn.addEventListener("click", () => loadLevel(state.levelIndex));
   helpBtn.addEventListener("click", () => {
     helpPanel.classList.toggle("hidden");
+  });
+
+  matchButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const choice = btn.dataset.match;
+      const expected = LEVELS[state.levelIndex].mechanic;
+      matchButtons.forEach((b) => b.classList.remove("correct", "incorrect"));
+
+      if (choice === expected) {
+        btn.classList.add("correct");
+        matchFeedback.textContent = "Correct Match! Shadow object aligned.";
+        matchFeedback.className = "match-feedback correct";
+      } else {
+        btn.classList.add("incorrect");
+        matchFeedback.textContent = "Incorrect Match — try another shadow object.";
+        matchFeedback.className = "match-feedback incorrect";
+      }
+    });
   });
 
   levelButtons.forEach((btn) => {
