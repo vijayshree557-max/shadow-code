@@ -16,17 +16,17 @@ window.SHADOW_LEVELS = [
     id: 1,
     title: "Level 1: The Echo Chamber",
     description:
-      "Your Shadow Echo follows 2 moves behind. Keep both yellow plates pressed at the same time to unlock the green Exit.",
+      "Beginner Tip: Use Arrow Keys or WASD to move. Your purple Shadow Echo follows 2 steps behind—stand on one yellow plate while your Echo steps on the other, then match 'Echo' below!",
     mechanic: "echo",
     echoDelay: 2,
     grid: [
       "########",
-      "#S..#..#",
-      "#.#.#.##",
+      "#S.....#",
+      "#.##.#.#",
       "#P..P..#",
-      "###.##.#",
-      "#...#..#",
-      "#.#...E#",
+      "#.##.#.#",
+      "#......#",
+      "#.....E#",
       "########"
     ]
   },
