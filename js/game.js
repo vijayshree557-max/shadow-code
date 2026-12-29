@@ -36,8 +36,10 @@
     rows: 8,
     cols: 8,
     player: { x: 1, y: 1 },
+    visualPlayer: { x: 1, y: 1 },
     history: [],
     shadow: null,
+    visualShadow: null,
     moves: 0,
     phase: 0, // Used in Level 3
     exitUnlocked: false,
@@ -65,6 +67,8 @@
       for (let x = 0; x < state.cols; x++) {
         if (state.grid[y][x] === "S") {
           state.player = { x, y };
+          state.visualPlayer = { x, y };
+          state.visualShadow = null;
         }
       }
     }
@@ -235,9 +239,9 @@
     }
   }
 
-  function render() {
-    const size = canvas.width / state.cols;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function render(logicalWidth = 480, logicalHeight = 480) {
+    const size = logicalWidth / state.cols;
+    ctx.clearRect(0, 0, logicalWidth, logicalHeight);
 
     const activeLasers = getActiveLasers();
 
@@ -311,8 +315,9 @@
 
     // Draw Shadow Echo
     if (state.shadow) {
-      const sx = state.shadow.x * size + size / 2;
-      const sy = state.shadow.y * size + size / 2;
+      const vs = state.visualShadow || state.shadow;
+      const sx = vs.x * size + size / 2;
+      const sy = vs.y * size + size / 2;
       ctx.fillStyle = "rgba(124, 92, 255, 0.85)";
       ctx.beginPath();
       ctx.arc(sx, sy, size * 0.28, 0, Math.PI * 2);
@@ -320,8 +325,8 @@
     }
 
     // Draw Player
-    const px = state.player.x * size + size / 2;
-    const py = state.player.y * size + size / 2;
+    const px = state.visualPlayer.x * size + size / 2;
+    const py = state.visualPlayer.y * size + size / 2;
     ctx.fillStyle = "#22d3ee";
     ctx.beginPath();
     ctx.arc(px, py, size * 0.3, 0, Math.PI * 2);
@@ -395,6 +400,29 @@
     });
   });
 
+  // Smooth Engine Loop
+  const engine = new window.ShadowEngine(
+    canvas,
+    (dt) => {
+      const speed = Math.min(1, dt * 16);
+      state.visualPlayer.x = window.ShadowEngine.lerp(state.visualPlayer.x, state.player.x, speed);
+      state.visualPlayer.y = window.ShadowEngine.lerp(state.visualPlayer.y, state.player.y, speed);
+
+      if (state.shadow) {
+        if (!state.visualShadow) {
+          state.visualShadow = { x: state.shadow.x, y: state.shadow.y };
+        } else {
+          state.visualShadow.x = window.ShadowEngine.lerp(state.visualShadow.x, state.shadow.x, speed);
+          state.visualShadow.y = window.ShadowEngine.lerp(state.visualShadow.y, state.shadow.y, speed);
+        }
+      }
+    },
+    (_ctx, w, h) => {
+      render(w, h);
+    }
+  );
+
   // Start Game
   loadLevel(0);
+  engine.start();
 })();
