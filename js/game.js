@@ -15,6 +15,8 @@
   const overlayMsg = document.getElementById("overlay-msg");
   const overlayBtn = document.getElementById("overlay-btn");
   const restartBtn = document.getElementById("restart-btn");
+  const helpBtn = document.getElementById("help-btn");
+  const helpPanel = document.getElementById("help-panel");
   const levelButtons = Array.from(document.querySelectorAll(".level-btn"));
   const dpadButtons = Array.from(document.querySelectorAll(".dpad-btn"));
 
@@ -343,6 +345,9 @@
 
   // UI Controls
   restartBtn.addEventListener("click", () => loadLevel(state.levelIndex));
+  helpBtn.addEventListener("click", () => {
+    helpPanel.classList.toggle("hidden");
+  });
 
   levelButtons.forEach((btn) => {
     btn.addEventListener("click", () => {

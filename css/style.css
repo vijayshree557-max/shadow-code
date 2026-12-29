@@ -190,6 +190,26 @@ body {
   gap: 8px;
 }
 
+.action-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.help-panel {
+  width: 100%;
+  background: rgba(124, 92, 255, 0.1);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.help-panel.hidden {
+  display: none;
+}
+
 .level-select {
   display: flex;
   gap: 6px;
